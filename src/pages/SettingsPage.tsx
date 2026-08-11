@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import type { Expense, ExpenseCategory, SearchEngine, WorkbenchSettings } from '../types';
+import type { Expense, ExpenseCategory, SearchEngine, ThemeMode, WorkbenchSettings } from '../types';
 import { loadSettings, saveSettings, addEngine, removeEngine } from '../db/settings';
 import { getAll, clearStore } from '../db/db';
 import { downloadBackup, readBackupFile, restoreBackup } from '../utils/backup';
 import { expensesToCsv } from '../utils/csv';
 import { todayStr } from '../utils/helpers';
 import { STORES } from '../db/stores';
+import { applyTheme } from '../theme';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 export default function SettingsPage() {
@@ -41,6 +42,11 @@ export default function SettingsPage() {
       weightRemindEnabled: remind,
     });
     window.alert('已保存');
+  };
+
+  const changeAppearance = async (next: WorkbenchSettings) => {
+    await persist(next);
+    applyTheme(next);
   };
 
   const addCustomEngine = async () => {
@@ -165,6 +171,54 @@ export default function SettingsPage() {
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title">外观</div>
+        <div className="field">
+          <label>主题</label>
+          <select
+            className="select"
+            value={settings.theme}
+            onChange={(e) => void changeAppearance({ ...settings, theme: e.target.value as ThemeMode })}
+          >
+            <option value="dark">深色（默认）</option>
+            <option value="light">浅色</option>
+          </select>
+        </div>
+        <div className="field">
+          <label>背景类型</label>
+          <select
+            className="select"
+            value={settings.bgType}
+            onChange={(e) =>
+              void changeAppearance({
+                ...settings,
+                bgType: e.target.value as WorkbenchSettings['bgType'],
+              })
+            }
+          >
+            <option value="solid">纯色</option>
+            <option value="gradient">渐变色</option>
+            <option value="image">图片 URL</option>
+          </select>
+        </div>
+        <div className="field">
+          <label>背景值</label>
+          <input
+            className="input"
+            value={settings.bgValue}
+            onChange={(e) => void changeAppearance({ ...settings, bgValue: e.target.value })}
+            placeholder={
+              settings.bgType === 'image'
+                ? '图片 URL，例如 https://example.com/bg.jpg'
+                : settings.bgType === 'gradient'
+                  ? '渐变色，例如 linear-gradient(135deg, #1a1a2e, #16213e)'
+                  : '颜色值，例如 #1a1a2e'
+            }
+          />
+        </div>
+        <div className="muted">背景为纯色/渐变时填颜色或 CSS 渐变；为图片时填图片 URL（外网图片需可访问）。</div>
       </div>
 
       <div className="card">

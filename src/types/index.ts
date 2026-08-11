@@ -133,11 +133,18 @@ export interface SearchEngine {
   url: string; // 含 {q} 占位符
 }
 
+export type ThemeMode = 'dark' | 'light';
+
+export type BgType = 'solid' | 'gradient' | 'image';
+
 export interface WorkbenchSettings {
   defaultEngine: string;
   engines: SearchEngine[];
   heightCm: number;
   goalWeightKg: number;
   weightRemindEnabled: boolean;
+  theme: ThemeMode;
+  bgType: BgType;
+  bgValue: string;
   seeded: boolean;
 }

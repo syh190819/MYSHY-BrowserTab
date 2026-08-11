@@ -16,6 +16,9 @@ export const DEFAULT_SETTINGS: WorkbenchSettings = {
   heightCm: 170,
   goalWeightKg: 0,
   weightRemindEnabled: true,
+  theme: 'dark',
+  bgType: 'solid',
+  bgValue: '#1a1a2e',
   seeded: false,
 };
 

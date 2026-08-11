@@ -1,4 +1,17 @@
-:root {
+:root,
+[data-theme='dark'] {
+  --primary: #1a1a2e;
+  --bg: #1a1a2e;
+  --card: #232347;
+  --text: #e8e8f0;
+  --muted: #9a9ab5;
+  --danger: #e74c3c;
+  --success: #2ecc71;
+  --accent: #4aa3e8;
+  --radius: 10px;
+}
+
+[data-theme='light'] {
   --primary: #1a1a2e;
   --bg: #f4f5f7;
   --card: #ffffff;
@@ -68,7 +81,7 @@ body {
 
 .card-title {
   font-size: 14px;
-  color: #888888;
+  color: var(--muted);
   margin: 0 0 10px;
 }
 
@@ -91,6 +104,10 @@ body {
   color: var(--text);
 }
 
+[data-theme='dark'] .btn.secondary {
+  background: #34345e;
+}
+
 .btn.danger {
   background: var(--danger);
 }
@@ -109,6 +126,8 @@ body {
   border-radius: 6px;
   font-size: 13px;
   font-family: inherit;
+  background: var(--card);
+  color: var(--text);
 }
 
 .field {
@@ -143,6 +162,10 @@ body {
   border-bottom: 1px solid #f0f0f0;
 }
 
+[data-theme='dark'] .list-item {
+  border-bottom-color: #33335c;
+}
+
 .list-item:last-child {
   border-bottom: none;
 }
@@ -171,7 +194,8 @@ body {
 }
 
 .modal-box {
-  background: #ffffff;
+  background: var(--card);
+  color: var(--text);
   border-radius: 12px;
   padding: 20px;
   width: min(92vw, 480px);
@@ -199,7 +223,8 @@ body {
   position: fixed;
   right: 28px;
   bottom: 92px;
-  background: #ffffff;
+  background: var(--card);
+  color: var(--text);
   border-radius: 10px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
   padding: 8px;
@@ -223,6 +248,10 @@ body {
   background: #f0f0f4;
 }
 
+[data-theme='dark'] .fab-menu button:hover {
+  background: #33335c;
+}
+
 .badge {
   display: inline-block;
   padding: 2px 8px;
@@ -232,9 +261,19 @@ body {
   color: var(--primary);
 }
 
+[data-theme='dark'] .badge {
+  background: #34345e;
+  color: #d5d5e8;
+}
+
 .badge.danger {
   background: #fdecea;
   color: var(--danger);
+}
+
+[data-theme='dark'] .badge.danger {
+  background: #4a2424;
+  color: #ff8f80;
 }
 
 .badge.success {
@@ -242,9 +281,14 @@ body {
   color: var(--success);
 }
 
+[data-theme='dark'] .badge.success {
+  background: #1f3d2b;
+  color: #6fe3a0;
+}
+
 .empty {
   text-align: center;
-  color: #aaaaaa;
+  color: var(--muted);
   padding: 24px 0;
   font-size: 13px;
 }
@@ -267,9 +311,13 @@ body {
 
 .site-icon-fallback {
   background: #eef0f6;
-  color: var(--primary);
+  color: var(--text);
   font-size: 16px;
   font-weight: 600;
+}
+
+[data-theme='dark'] .site-icon-fallback {
+  background: #34345e;
 }
 
 @media (max-width: 768px) {

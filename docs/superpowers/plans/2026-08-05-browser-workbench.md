@@ -5583,7 +5583,95 @@ Expected: 无报错。
 git add -A
 git commit -m "feat: 应用启动时初始化默认数据"
 ```
----
+
+### Task 7.3: 主题与背景设置
+
+> 来自"同类项目调研调整记录"第 3 条。目标：主题切换深色（默认）/ 浅色；背景支持纯色 / 渐变色 / 图片 URL。
+
+**Files:**
+- Modify: `src/types/index.ts`
+- Modify: `src/db/settings.ts`
+- Create: `src/theme.ts`
+- Modify: `src/App.tsx`
+- Modify: `src/pages/SettingsPage.tsx`
+- Modify: `src/index.css`
+
+- [ ] **Step 1: 类型与默认设置**
+
+`src/types/index.ts` 增加：
+
+```ts
+export type ThemeMode = 'dark' | 'light';
+
+export type BgType = 'solid' | 'gradient' | 'image';
+```
+
+`WorkbenchSettings` 增加 `theme: ThemeMode`、`bgType: BgType`、`bgValue: string` 三个字段。
+
+`src/db/settings.ts` 的 `DEFAULT_SETTINGS` 增加：
+
+```ts
+theme: 'dark',
+bgType: 'solid',
+bgValue: '#1a1a2e',
+```
+
+- [ ] **Step 2: 创建 src/theme.ts**
+
+```ts
+import type { WorkbenchSettings } from './types';
+
+export function applyTheme(settings: WorkbenchSettings): void {
+  document.documentElement.dataset.theme = settings.theme;
+  const body = document.body;
+  if (settings.bgType === 'image') {
+    body.style.background = `url("${settings.bgValue}") center / cover no-repeat fixed`;
+  } else {
+    body.style.background = settings.bgValue || (settings.theme === 'dark' ? '#1a1a2e' : '#f4f5f7');
+  }
+}
+```
+
+- [ ] **Step 3: App 启动时应用主题**
+
+`src/App.tsx` 中：
+
+```tsx
+import { useEffect, useState } from 'react';
+import { loadSettings } from './db/settings';
+import { applyTheme } from './theme';
+
+export default function App() {
+  const [page, setPage] = useState<PageId>('home');
+  useEffect(() => {
+    void loadSettings().then(applyTheme);
+  }, []);
+  // ...其余不变
+}
+```
+
+- [ ] **Step 4: 设置页"外观"区块**
+
+`src/pages/SettingsPage.tsx` 增加"外观"卡片（在"搜索"之后）：主题下拉（深色默认/浅色）、背景类型下拉（纯色/渐变/图片 URL）、背景值输入框；任一变更即时保存并 `applyTheme(next)`。
+
+- [ ] **Step 5: CSS 主题变量**
+
+`src/index.css` 改为 `:root, [data-theme='dark']` 定义深色变量（`--bg: #1a1a2e`、`--card: #232347`、`--text: #e8e8f0`、`--muted: #9a9ab5` 等），`[data-theme='light']` 定义浅色变量（原默认值）；并补暗色覆盖：`.btn.secondary`、`.list-item` 分隔线、`.fab-menu`、`.badge` 系列、`.site-icon-fallback`、输入控件背景/文字等。
+
+- [ ] **Step 6: 测试与构建验证**
+
+Run: `npm run test:run`
+Expected: 全部测试 PASS。
+
+Run: `npm run build`
+Expected: `tsc --noEmit` 无报错。
+
+- [ ] **Step 7: 提交**
+
+```bash
+git add -A
+git commit -m "feat: 主题与背景设置"
+```
 
 ## Phase 8：构建、打包与验收
 

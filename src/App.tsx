@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { PageId } from './types';
+import { loadSettings } from './db/settings';
+import { applyTheme } from './theme';
 import HomePage from './pages/HomePage';
 import AccountingPage from './pages/AccountingPage';
 import WeightPage from './pages/WeightPage';
@@ -27,6 +29,9 @@ const NAV: Array<{ id: PageId; label: string }> = [
 
 export default function App() {
   const [page, setPage] = useState<PageId>('home');
+  useEffect(() => {
+    void loadSettings().then(applyTheme);
+  }, []);
   const pages: Record<PageId, ReactElement> = {
     home: <HomePage onNavigate={setPage} />,
     accounting: <AccountingPage />,
