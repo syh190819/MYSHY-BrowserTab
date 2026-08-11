@@ -3849,6 +3849,9 @@ Expected: 无报错。
 git add -A
 git commit -m "feat: 首页本月收支概览"
 ```---
+
+> **执行修正（2026-08-11）**：Task 4.6 的 HomePage 完整代码中 `categories` state 从未被读取，在 strict + noUnusedLocals 下会构建失败；实现时已移除该 state 与对应的 `expense_categories` 加载。
+
 ## Phase 5：体重管理与疼痛日记
 
 ### Task 5.1: 体重管理页面

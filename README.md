@@ -19,5 +19,6 @@ Vite + React + TypeScript，Manifest V3 浏览器扩展（Chrome / Edge）。
 - [x] 设计文档、实现计划（已同步 GitHub）
 - [x] Phase 0 项目骨架 + Phase 1 数据层与基础工具（代码已写入）
 - [x] Phase 2 搜索与快捷跳转（搜索框、快捷跳转分组/链接/拖拽、内置图标库与链接过滤）——2026-08-11
+- [x] Phase 3 便签与待办 + Phase 4 记账模块（表单/明细/分类/预算/图表）——2026-08-11
 - [x] 安装依赖并运行测试（npm install、npm run test:run、npm run build）——2026-08-11 已在本机完成
-- [ ] Phase 3 及以后各阶段
+- [ ] Phase 5 及以后各阶段
