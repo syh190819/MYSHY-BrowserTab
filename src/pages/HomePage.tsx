@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
-import type { Expense, Note, PageId, Todo, WorkbenchSettings } from '../types';
+import type {
+  Expense,
+  Note,
+  PageId,
+  PainEntry,
+  Todo,
+  WeightRecord,
+  WorkbenchSettings,
+} from '../types';
 import SearchBar from '../components/SearchBar';
 import LinksSection from '../components/LinksSection';
 import FAB from '../components/FAB';
 import { loadSettings } from '../db/settings';
 import { getAll } from '../db/db';
 import { sortNotes, sortTodos } from '../utils/sorters';
-import { todayStr, monthStr, formatMoney } from '../utils/helpers';
+import { todayStr, monthStr, formatMoney, bmi } from '../utils/helpers';
 import { summarizeMonth } from '../utils/stats';
 
 interface Props {
@@ -18,12 +26,16 @@ export default function HomePage({ onNavigate }: Props) {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [weights, setWeights] = useState<WeightRecord[]>([]);
+  const [painEntries, setPainEntries] = useState<PainEntry[]>([]);
 
   useEffect(() => {
     void loadSettings().then(setSettings);
     void getAll<Todo>('todos').then((all) => setTodos(sortTodos(all)));
     void getAll<Note>('notes').then((all) => setNotes(sortNotes(all).slice(0, 4)));
     void getAll<Expense>('expenses').then(setExpenses);
+    void getAll<WeightRecord>('weight_records').then(setWeights);
+    void getAll<PainEntry>('pain_entries').then(setPainEntries);
   }, []);
 
   if (!settings) return null;
@@ -32,6 +44,11 @@ export default function HomePage({ onNavigate }: Props) {
   const todayDue = openTodos.filter((t) => t.dueDate === todayStr()).length;
   const month = monthStr();
   const summary = summarizeMonth(expenses.filter((e) => !e.deletedAt), month);
+  const latestWeight = weights.length
+    ? weights.reduce((max, r) => (r.date > max.date ? r : max))
+    : null;
+  const todayWeightRecorded = weights.some((r) => r.date === todayStr());
+  const recentPain = [...painEntries].sort((a, b) => (a.time < b.time ? 1 : -1)).slice(0, 3);
 
   return (
     <div>
@@ -88,6 +105,42 @@ export default function HomePage({ onNavigate }: Props) {
           )}
           <button className="btn small secondary" onClick={() => onNavigate('notes')}>
             查看全部
+          </button>
+        </div>
+        <div className="card">
+          <div className="card-title">体重</div>
+          {latestWeight ? (
+            <div style={{ fontSize: 20, fontWeight: 700 }}>
+              {latestWeight.weightKg.toFixed(1)} kg
+              <span className="muted"> · {latestWeight.date}</span>
+            </div>
+          ) : (
+            <div className="muted">暂无记录</div>
+          )}
+          {settings.heightCm > 0 && latestWeight && (
+            <div className="muted">BMI：{bmi(latestWeight.weightKg, settings.heightCm).toFixed(1)}</div>
+          )}
+          {settings.weightRemindEnabled && !todayWeightRecorded && (
+            <div className="danger-text">今天还没记录体重</div>
+          )}
+          <button className="btn small secondary" onClick={() => onNavigate('weight')}>
+            去记录
+          </button>
+        </div>
+        <div className="card">
+          <div className="card-title">最近疼痛</div>
+          {recentPain.length === 0 ? (
+            <div className="muted">暂无记录</div>
+          ) : (
+            recentPain.map((p) => (
+              <div key={p.id} className="list-item">
+                <span style={{ flex: 1 }}>{p.part}</span>
+                <span className={p.level >= 6 ? 'badge danger' : 'badge'}>{p.level}/10</span>
+              </div>
+            ))
+          )}
+          <button className="btn small secondary" onClick={() => onNavigate('pain')}>
+            去记录
           </button>
         </div>
       </div>
