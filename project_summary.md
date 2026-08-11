@@ -51,13 +51,21 @@
 │  │  ├─ db.ts                  # IndexedDB 封装（含 resetDBForTests）
 │  │  ├─ settings.ts            # 设置存取（chrome.storage.local + localStorage 回退）
 │  │  └─ seed.ts                # 默认数据种子
+│  ├─ components/
+│  │  ├─ SearchBar.tsx          # 搜索框（选引擎 + 关键词）
+│  │  ├─ LinksSection.tsx       # 快捷跳转（分组/链接/拖拽/图标/过滤）
+│  │  ├─ Modal.tsx              # 通用弹窗
+│  │  ├─ ConfirmDialog.tsx      # 确认对话框
+│  │  └─ EmptyState.tsx         # 空状态占位
 │  ├─ utils/
 │  │  ├─ helpers.ts             # 金额/日期/搜索 URL/BMI/图标等
+│  │  ├─ array.ts               # moveItem 拖拽排序
+│  │  ├─ siteIcons.ts           # 内置常用站图标库 + 首字母回退
 │  │  ├─ csv.ts                 # 记账 CSV 导出（Excel 可打开）
 │  │  └─ backup.ts              # 备份导出/导入/校验
 │  ├─ pages/                    # 10 个页面（目前为占位）
 │  └─ test/setup.ts             # 测试环境（fake-indexeddb）
-├─ tests/                       # vitest 测试（db/seed/helpers/backup）
+├─ tests/                       # vitest 测试（db/seed/helpers/array/siteIcons/csv/backup）
 ├─ dist/                        # 构建产物（gitignore）
 ├─ node_modules/                # 依赖（gitignore）
 ├─ package.json / package-lock.json
@@ -69,19 +77,19 @@
 
 - 设计文档：`docs/superpowers/specs/2026-08-05-browser-workbench-design.md`
 - 实现计划：`docs/superpowers/plans/2026-08-05-browser-workbench.md`
-  - Phase 0 项目骨架 / Phase 1 数据层与基础工具（已完成）
-  - Phase 2 搜索与快捷跳转 / Phase 3 便签与待办 / Phase 4 记账 / Phase 5 体重与疼痛 / Phase 6 食材采购菜谱联动 / Phase 7 设置与收尾 / Phase 8 构建打包验收（待做）
+  - Phase 0 项目骨架 / Phase 1 数据层与基础工具 / Phase 2 搜索与快捷跳转（已完成）
+  - Phase 3 便签与待办 / Phase 4 记账 / Phase 5 体重与疼痛 / Phase 6 食材采购菜谱联动 / Phase 7 设置与收尾 / Phase 8 构建打包验收（待做）
 
 ## 六、当前进度与状态
 
-- 已完成：设计文档、实现计划、Phase 0（骨架）、Phase 1（数据层与基础工具）
+- 已完成：设计文档、实现计划、Phase 0（骨架）、Phase 1（数据层与基础工具）、Phase 2（搜索与快捷跳转，含 Task 2.6 内置图标库与链接过滤）
 - 环境（2026-08-11）：依赖已安装（199 包）；测试 18/18 通过；构建通过（dist/ JS 144KB / gzip 46KB）
-- 测试：**18/18 通过**（vitest run；含新增 csv 3 个）
-- 构建：**通过**（dist/ 已生成；JS 144KB / gzip 46KB）
+- 测试：**24/24 通过**（vitest run；含新增 array 3、siteIcons 3）
+- 构建：**通过**（dist/ 已生成；JS 153KB / gzip 50KB）
 - 依赖：已安装（195+ 包）；另补 `@types/chrome`；tsconfig `types` 含 `chrome`
 - 开发服务器：`http://127.0.0.1:5173` 运行中（日志 dev-server.log）
 - 同类项目调研：已完成（详见设计文档第十二节），调整已落实到设置引擎、CSV 导出与计划新增任务
-- 下一步：**Phase 2 搜索与快捷跳转**
+- 下一步：**Phase 3 便签与待办**
 
 ## 七、环境与注意事项
 
@@ -137,17 +145,10 @@
 
 ## 十一、换设备继续时，从这里开始
 
-当前状态：全部改动已提交并推送，main 分支最新提交 `f2dacf1`，工作区干净。
+当前状态：Phase 2（搜索与快捷跳转，含 Task 2.6 内置图标库与链接过滤）已完成并提交（2026-08-11，本机未推送），工作区干净。
 
-**下一件待办（与用户讨论）**：基于同类项目调研（设计文档第十二节）调整实现计划。
-
-- 已落地的调整：站内搜索预置（B站/抖音/知乎/淘宝）、记账 CSV 导出（src/utils/csv.ts）、实现计划新增 Task 2.6（内置图标库 + 链接快速过滤）与 Task 7.3（浅色主题与背景）。
-- 待与用户讨论：
-  1. 是否采纳其余借鉴点（首页网格卡片布局细节、壁纸支持、链接过滤交互、浅色主题的落地时机）；
-  2. 确认后更新设计文档与实现计划，再进入 Phase 2；
-  3. 是否把"上架 Chrome/Edge 商店"提上日程（影响打包与发布流程）。
+**下一件待办**：Phase 3 便签与待办（实现计划 Task 3.1 排序工具起）。
 
 **继续方式**：
 1. 先读本文件（第七节环境注意事项以实际克隆位置为准，不照搬本机路径）。
-2. 再读设计文档第十二节与实现计划末尾"调研调整记录"。
-3. 与用户确认调整清单后，更新文档并开始 Phase 2。
+2. 再读实现计划 Phase 3 各任务，按任务逐个实现、测试并提交（conventional）。

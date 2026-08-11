@@ -2,9 +2,38 @@ import { useEffect, useState } from 'react';
 import type { LinkGroup, LinkItem } from '../types';
 import { getAll, putRecord, deleteRecord } from '../db/db';
 import { faviconUrl } from '../utils/helpers';
+import { linkIconText, siteIconFor } from '../utils/siteIcons';
 import { moveItem } from '../utils/array';
 import Modal from './Modal';
 import EmptyState from './EmptyState';
+
+function SiteIcon({ link }: { link: LinkItem }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => setImgFailed(false), [link.url]);
+
+  const builtin = siteIconFor(link.url);
+  if (builtin) {
+    return (
+      <div className="site-icon" style={{ background: builtin.bg, color: builtin.color }}>
+        {builtin.emoji}
+      </div>
+    );
+  }
+
+  const fav = faviconUrl(link.url);
+  if (fav && !imgFailed) {
+    return (
+      <img
+        className="site-icon site-icon-img"
+        src={fav}
+        alt={link.name}
+        onError={() => setImgFailed(true)}
+      />
+    );
+  }
+
+  return <div className="site-icon site-icon-fallback">{linkIconText(link.name)}</div>;
+}
 
 export default function LinksSection() {
   const [groups, setGroups] = useState<LinkGroup[]>([]);
@@ -15,6 +44,7 @@ export default function LinksSection() {
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [filter, setFilter] = useState('');
 
   const loadGroups = async () => {
     const gs = (await getAll<LinkGroup>('link_groups')).sort((a, b) => a.sort - b.sort);
@@ -104,6 +134,13 @@ export default function LinksSection() {
   };
 
   const activeGroup = groups.find((g) => g.id === activeGroupId);
+  const keyword = filter.trim().toLowerCase();
+  const filteredLinks = keyword
+    ? links.filter(
+        (l) =>
+          l.name.toLowerCase().includes(keyword) || l.url.toLowerCase().includes(keyword),
+      )
+    : links;
 
   return (
     <div className="card">
@@ -145,45 +182,60 @@ export default function LinksSection() {
       {links.length === 0 ? (
         <EmptyState text="这个分组还没有链接，点右上角「添加网站」" />
       ) : (
-        <div className="grid">
-          {links.map((link, index) => (
-            <div
-              key={link.id}
-              className="card"
-              draggable
-              onDragStart={() => setDragIndex(index)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => void onDrop(index)}
-              style={{ margin: 0, padding: 12, textAlign: 'center', cursor: 'grab' }}
-            >
-              <a href={link.url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: 'inherit' }}>
-                {faviconUrl(link.url) ? (
-                  <img
-                    src={faviconUrl(link.url)}
-                    alt={link.name}
-                    width={40}
-                    height={40}
-                    style={{ borderRadius: 8 }}
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
-                ) : null}
-                <div style={{ marginTop: 6, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {link.name}
+        <>
+          <input
+            className="input"
+            style={{ marginBottom: 10 }}
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="过滤当前分组链接（名称或网址）"
+          />
+          {filteredLinks.length === 0 ? (
+            <EmptyState text="没有匹配的链接" />
+          ) : (
+            <div className="grid">
+              {filteredLinks.map((link, index) => (
+                <div
+                  key={link.id}
+                  className="card"
+                  draggable
+                  onDragStart={() => setDragIndex(index)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => void onDrop(index)}
+                  style={{ margin: 0, padding: 12, textAlign: 'center', cursor: 'grab' }}
+                >
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: 'none', color: 'inherit' }}
+                  >
+                    <SiteIcon link={link} />
+                    <div
+                      style={{
+                        marginTop: 6,
+                        fontSize: 13,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {link.name}
+                    </div>
+                  </a>
+                  <div className="row" style={{ justifyContent: 'center', marginTop: 6 }}>
+                    <button className="btn small secondary" onClick={() => openEdit(link)}>
+                      编辑
+                    </button>
+                    <button className="btn small danger" onClick={() => void remove(link)}>
+                      删除
+                    </button>
+                  </div>
                 </div>
-              </a>
-              <div className="row" style={{ justifyContent: 'center', marginTop: 6 }}>
-                <button className="btn small secondary" onClick={() => openEdit(link)}>
-                  编辑
-                </button>
-                <button className="btn small danger" onClick={() => void remove(link)}>
-                  删除
-                </button>
-              </div>
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+        </>
       )}
 
       <Modal open={showForm} title={editing ? '编辑网站' : '添加网站'} onClose={() => setShowForm(false)}>

@@ -2037,7 +2037,184 @@ Expected: 无报错。
 ```bash
 git add -A
 git commit -m "feat: 首页 v1（搜索 + 快捷跳转）"
-```---
+```
+
+### Task 2.6: 快捷跳转增强（内置图标库 + 链接快速过滤）
+
+> 来自"同类项目调研调整记录"第 2 条。目标：常用站点不再依赖 Google favicon，未收录站点仍走自动抓取 + 首字母回退；链接网格上方提供即时过滤。
+
+**Files:**
+- Create: `src/utils/siteIcons.ts`
+- Create: `tests/siteIcons.test.ts`
+- Modify: `src/components/LinksSection.tsx`
+- Modify: `src/index.css`
+
+- [ ] **Step 1: 创建测试 tests/siteIcons.test.ts**
+
+```ts
+import { describe, it, expect } from 'vitest';
+import { siteIconFor, linkIconText } from '../src/utils/siteIcons';
+
+describe('siteIconFor', () => {
+  it('识别常用站点主域与子域', () => {
+    expect(siteIconFor('https://www.douyin.com')?.emoji).toBe('🎵');
+    expect(siteIconFor('https://www.bilibili.com/video/1')?.emoji).toBe('📺');
+    expect(siteIconFor('https://weibo.com/u/123')?.emoji).toBe('📢');
+    expect(siteIconFor('https://www.zhihu.com/question/1')?.emoji).toBe('❓');
+    expect(siteIconFor('https://www.taobao.com')?.emoji).toBe('🛒');
+    expect(siteIconFor('https://www.jd.com')?.emoji).toBe('🐶');
+    expect(siteIconFor('https://www.baidu.com')?.emoji).toBe('🔍');
+    expect(siteIconFor('https://weread.qq.com')?.emoji).toBe('📖');
+  });
+
+  it('未收录或非法网址返回 null', () => {
+    expect(siteIconFor('https://github.com')).toBeNull();
+    expect(siteIconFor('not a url')).toBeNull();
+    expect(siteIconFor('')).toBeNull();
+  });
+});
+
+describe('linkIconText', () => {
+  it('取名称首字符作为回退图标文字', () => {
+    expect(linkIconText('GitHub')).toBe('G');
+    expect(linkIconText(' 哔哩哔哩 ')).toBe('哔');
+    expect(linkIconText('')).toBe('?');
+  });
+});
+```
+
+- [ ] **Step 2: 创建 src/utils/siteIcons.ts**
+
+```ts
+import { hostOf } from './helpers';
+
+export interface SiteIconInfo {
+  emoji: string;
+  bg: string;
+  color: string;
+}
+
+const SITE_ICONS: Array<{ hosts: string[]; icon: SiteIconInfo }> = [
+  { hosts: ['douyin.com'], icon: { emoji: '🎵', bg: '#161823', color: '#ffffff' } },
+  { hosts: ['bilibili.com', 'b23.tv'], icon: { emoji: '📺', bg: '#fb7299', color: '#ffffff' } },
+  { hosts: ['weibo.com'], icon: { emoji: '📢', bg: '#e6162d', color: '#ffffff' } },
+  { hosts: ['zhihu.com'], icon: { emoji: '❓', bg: '#0066ff', color: '#ffffff' } },
+  { hosts: ['taobao.com', 'tmall.com'], icon: { emoji: '🛒', bg: '#ff5000', color: '#ffffff' } },
+  { hosts: ['jd.com'], icon: { emoji: '🐶', bg: '#e1251b', color: '#ffffff' } },
+  { hosts: ['baidu.com'], icon: { emoji: '🔍', bg: '#2932e1', color: '#ffffff' } },
+  { hosts: ['weread.qq.com'], icon: { emoji: '📖', bg: '#07c160', color: '#ffffff' } },
+];
+
+export function siteIconFor(url: string): SiteIconInfo | null {
+  const host = hostOf(url);
+  if (!host) return null;
+  const entry = SITE_ICONS.find((s) => s.hosts.some((h) => host === h || host.endsWith(`.${h}`)));
+  return entry?.icon ?? null;
+}
+
+export function linkIconText(name: string): string {
+  const first = name.trim().charAt(0);
+  return first || '?';
+}
+```
+
+- [ ] **Step 3: 修改 src/components/LinksSection.tsx（在 Task 2.4 代码基础上）**
+
+新增导入：
+
+```ts
+import { linkIconText, siteIconFor } from '../utils/siteIcons';
+```
+
+新增图标渲染组件（放在 `LinksSection` 定义之前），内置图标 → favicon 图片 → 首字母回退：
+
+```tsx
+function SiteIcon({ link }: { link: LinkItem }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => setImgFailed(false), [link.url]);
+
+  const builtin = siteIconFor(link.url);
+  if (builtin) {
+    return (
+      <div className="site-icon" style={{ background: builtin.bg, color: builtin.color }}>
+        {builtin.emoji}
+      </div>
+    );
+  }
+
+  const fav = faviconUrl(link.url);
+  if (fav && !imgFailed) {
+    return (
+      <img
+        className="site-icon site-icon-img"
+        src={fav}
+        alt={link.name}
+        onError={() => setImgFailed(true)}
+      />
+    );
+  }
+
+  return <div className="site-icon site-icon-fallback">{linkIconText(link.name)}</div>;
+}
+```
+
+过滤状态与过滤结果（在 LinksSection 组件内）：
+
+```tsx
+const [filter, setFilter] = useState('');
+// ...
+const keyword = filter.trim().toLowerCase();
+const filteredLinks = keyword
+  ? links.filter(
+      (l) => l.name.toLowerCase().includes(keyword) || l.url.toLowerCase().includes(keyword),
+    )
+  : links;
+```
+
+渲染区改为：链接网格上方加过滤输入框；`links.map` 换成 `filteredLinks.map`，图片区域替换为 `<SiteIcon link={link} />`；过滤结果为空时显示"没有匹配的链接"。
+
+- [ ] **Step 4: 修改 src/index.css，追加图标样式**
+
+```css
+.site-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  overflow: hidden;
+}
+
+.site-icon-img {
+  object-fit: contain;
+}
+
+.site-icon-fallback {
+  background: #eef0f6;
+  color: var(--primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+```
+
+- [ ] **Step 5: 测试与构建验证**
+
+Run: `npm run test:run`
+Expected: 全部测试 PASS（新增 siteIcons 3 个）。
+
+Run: `npm run build`
+Expected: `tsc --noEmit` 无报错。
+
+- [ ] **Step 6: 提交**
+
+```bash
+git add -A
+git commit -m "feat: 内置站点图标库与链接快速过滤"
+```
+
 ## Phase 3：便签与待办
 
 ### Task 3.1: 排序工具 sorters
