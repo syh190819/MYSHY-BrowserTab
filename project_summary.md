@@ -65,11 +65,13 @@
 │  │  ├─ siteIcons.ts           # 内置常用站图标库 + 首字母回退
 │  │  ├─ sorters.ts             # 便签/待办排序
 │  │  ├─ stats.ts               # 记账统计（汇总/趋势/分类/预算）
+│  │  ├─ foodLinkage.ts         # 食材/菜谱/采购联动引擎
 │  │  ├─ csv.ts                 # 记账 CSV 导出（Excel 可打开）
 │  │  └─ backup.ts              # 备份导出/导入/校验
-│  ├─ pages/                    # 10 个页面（目前为占位）
+│  ├─ pages/                    # 10 个页面（已全部实现）
+│  ├─ theme.ts                  # 主题与背景应用（data-theme + body 背景）
 │  └─ test/setup.ts             # 测试环境（fake-indexeddb）
-├─ tests/                       # vitest 测试（db/seed/helpers/array/siteIcons/sorters/stats/csv/backup）
+├─ tests/                       # vitest 测试（db/seed/helpers/array/siteIcons/sorters/stats/foodLinkage/csv/backup）
 ├─ dist/                        # 构建产物（gitignore）
 ├─ node_modules/                # 依赖（gitignore）
 ├─ package.json / package-lock.json
@@ -81,19 +83,19 @@
 
 - 设计文档：`docs/superpowers/specs/2026-08-05-browser-workbench-design.md`
 - 实现计划：`docs/superpowers/plans/2026-08-05-browser-workbench.md`
-  - Phase 0 项目骨架 / Phase 1 数据层与基础工具 / Phase 2 搜索与快捷跳转 / Phase 3 便签与待办 / Phase 4 记账模块（已完成）
-  - Phase 5 体重与疼痛 / Phase 6 食材采购菜谱联动 / Phase 7 设置与收尾 / Phase 8 构建打包验收（待做）
+  - Phase 0-7（骨架 / 数据层 / 搜索与快捷跳转 / 便签与待办 / 记账 / 体重与疼痛 / 食材采购菜谱联动 / 设置与主题）（已完成）
+  - Phase 8 构建打包验收（待做）
 
 ## 六、当前进度与状态
 
-- 已完成：设计文档、实现计划、Phase 0（骨架）、Phase 1（数据层与基础工具）、Phase 2（搜索与快捷跳转）、Phase 3（便签与待办）、Phase 4（记账模块）
+- 已完成：设计文档、实现计划、Phase 0-7 全部功能（骨架、数据层、搜索与快捷跳转、便签与待办、记账、体重与疼痛、食材采购菜谱联动、设置与主题背景）
 - 环境（2026-08-11）：依赖已安装（199 包）；测试 18/18 通过；构建通过（dist/ JS 144KB / gzip 46KB）
-- 测试：**28/28 通过**（vitest run；含新增 array 3、siteIcons 3、sorters 2、stats 4）
-- 构建：**通过**（dist/ 已生成；JS 583KB / gzip 166KB，含 recharts；有 >500KB 分块警告，Phase 8 可考虑拆包）
+- 测试：**34/34 通过**（vitest run：db 4、seed 1、helpers 6、array 3、siteIcons 3、sorters 2、stats 4、foodLinkage 4、backup 4、csv 3）
+- 构建：**通过**（dist/ 已生成；JS 615KB / gzip 174KB，含 recharts；有 >500KB 分块警告，Phase 8 可考虑拆包）
 - 依赖：已安装（195+ 包）；另补 `@types/chrome`；tsconfig `types` 含 `chrome`
 - 开发服务器：`http://127.0.0.1:5173` 运行中（日志 dev-server.log）
 - 同类项目调研：已完成（详见设计文档第十二节），调整已落实到设置引擎、CSV 导出与计划新增任务
-- 下一步：**Phase 5 体重管理与疼痛日记**
+- 下一步：**Phase 8 构建、打包与验收**
 
 ## 七、环境与注意事项
 
@@ -149,9 +151,9 @@
 
 ## 十一、换设备继续时，从这里开始
 
-当前状态：Phase 2-4 已完成并提交（2026-08-11，本机未推送），工作区干净。
+当前状态：Phase 0-7 全部功能已完成并提交（2026-08-11，本机未推送），工作区干净。
 
-**下一件待办**：Phase 5 体重管理与疼痛日记（实现计划 Task 5.1 起）。
+**下一件待办**：Phase 8 构建、打包与验收（全量测试 / dist 核对 / 分享压缩包 / 浏览器手工验收）。
 
 **继续方式**：
 1. 先读本文件（第七节环境注意事项以实际克隆位置为准，不照搬本机路径）。
