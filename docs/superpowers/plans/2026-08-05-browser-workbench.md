@@ -5532,6 +5532,8 @@ export default function SettingsPage() {
 }
 ```
 
+> **执行补充（2026-08-11）**：按"调研调整记录"第 4 条，设置页"数据备份"区增加"导出记账 CSV"按钮：读取 `expenses` / `expense_categories`，用 `src/utils/csv.ts` 的 `expensesToCsv` 生成（带 BOM，Excel 可直接打开），文件名 `browser-workbench-expenses-YYYY-MM-DD.csv`。
+
 - [ ] **Step 2: 构建验证**
 
 Run: `npm run build`
