@@ -93,10 +93,11 @@
 - 测试：**34/34 通过**（vitest run：db 4、seed 1、helpers 6、array 3、siteIcons 3、sorters 2、stats 4、foodLinkage 4、backup 4、csv 3）
 - 构建：**通过**（vite 已按 react/react-dom、recharts 分包；index 62KB / charts 553KB / gzip 合计约 174KB；`chunkSizeWarningLimit` 600）
 - 打包：`dist/browser-workbench.zip` 已生成（约 176KB，dist 不入库）
+- 验收：**自动化验收 20/20 通过**（Edge 真实浏览器引擎对 dist 走查：首页/记账/体重/疼痛/食材/菜谱/采购/便签/待办/设置主题）；手工验收清单见 Task 8.3
 - 依赖：已安装（195+ 包）；另补 `@types/chrome`；tsconfig `types` 含 `chrome`
 - 开发服务器：`http://127.0.0.1:5173` 运行中（日志 dev-server.log）
 - 同类项目调研：已完成（详见设计文档第十二节），调整已落实到设置引擎、CSV 导出与计划新增任务
-- 下一步：**浏览器手工验收（Task 8.3 清单）**
+- 下一步：**浏览器手工验收（Task 8.3 清单，可选）**；如需发布可推送 GitHub / 上架商店
 
 ## 七、环境与注意事项
 
@@ -152,9 +153,9 @@
 
 ## 十一、换设备继续时，从这里开始
 
-当前状态：Phase 0-7 全部功能 + Phase 8 构建打包已完成并提交（2026-08-11，本机未推送），工作区干净。
+当前状态：Phase 0-7 全部功能 + Phase 8 构建打包 + 自动化验收已完成并提交（2026-08-11，本机未推送），工作区干净。
 
-**下一件待办**：按 Task 8.3 清单在 Chrome / Edge 中手工验收扩展（加载 dist → 逐项检查功能）。
+**下一件待办**：按 Task 8.3 清单在 Chrome / Edge 中手工验收扩展（可选）；确认后推送 GitHub。
 
 **继续方式**：
 1. 先读本文件（第七节环境注意事项以实际克隆位置为准，不照搬本机路径）。
