@@ -2173,6 +2173,8 @@ const filteredLinks = keyword
 
 渲染区改为：链接网格上方加过滤输入框；`links.map` 换成 `filteredLinks.map`，图片区域替换为 `<SiteIcon link={link} />`；过滤结果为空时显示"没有匹配的链接"。
 
+注意：过滤状态下拖拽索引与全量数组不一致，为避免排序错位，过滤时禁用拖拽——卡片设置 `draggable={!keyword}`，`cursor` 相应变为 `default`。
+
 - [ ] **Step 4: 修改 src/index.css，追加图标样式**
 
 ```css

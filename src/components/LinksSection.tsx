@@ -198,11 +198,16 @@ export default function LinksSection() {
                 <div
                   key={link.id}
                   className="card"
-                  draggable
+                  draggable={!keyword}
                   onDragStart={() => setDragIndex(index)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => void onDrop(index)}
-                  style={{ margin: 0, padding: 12, textAlign: 'center', cursor: 'grab' }}
+                  style={{
+                    margin: 0,
+                    padding: 12,
+                    textAlign: 'center',
+                    cursor: keyword ? 'default' : 'grab',
+                  }}
                 >
                   <a
                     href={link.url}
