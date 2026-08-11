@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { Note, PageId, Todo, WorkbenchSettings } from '../types';
+import type { Expense, Note, PageId, Todo, WorkbenchSettings } from '../types';
 import SearchBar from '../components/SearchBar';
 import LinksSection from '../components/LinksSection';
 import FAB from '../components/FAB';
 import { loadSettings } from '../db/settings';
 import { getAll } from '../db/db';
 import { sortNotes, sortTodos } from '../utils/sorters';
-import { todayStr } from '../utils/helpers';
+import { todayStr, monthStr, formatMoney } from '../utils/helpers';
+import { summarizeMonth } from '../utils/stats';
 
 interface Props {
   onNavigate: (page: PageId) => void;
@@ -16,23 +17,45 @@ export default function HomePage({ onNavigate }: Props) {
   const [settings, setSettings] = useState<WorkbenchSettings | null>(null);
   const [todos, setTodos] = useState<Todo[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
 
   useEffect(() => {
     void loadSettings().then(setSettings);
     void getAll<Todo>('todos').then((all) => setTodos(sortTodos(all)));
     void getAll<Note>('notes').then((all) => setNotes(sortNotes(all).slice(0, 4)));
+    void getAll<Expense>('expenses').then(setExpenses);
   }, []);
 
   if (!settings) return null;
 
   const openTodos = todos.filter((t) => !t.done);
   const todayDue = openTodos.filter((t) => t.dueDate === todayStr()).length;
+  const month = monthStr();
+  const summary = summarizeMonth(expenses.filter((e) => !e.deletedAt), month);
 
   return (
     <div>
       <SearchBar engines={settings.engines} defaultEngine={settings.defaultEngine} />
       <LinksSection />
       <div className="grid">
+        <div className="card">
+          <div className="card-title">本月收支</div>
+          <div className="row">
+            <div>
+              <div className="muted">收入</div>
+              <div className="success-text" style={{ fontSize: 20, fontWeight: 700 }}>
+                {formatMoney(summary.income)}
+              </div>
+            </div>
+            <div>
+              <div className="muted">支出</div>
+              <div style={{ fontSize: 20, fontWeight: 700 }}>{formatMoney(summary.expense)}</div>
+            </div>
+          </div>
+          <button className="btn small secondary" onClick={() => onNavigate('accounting')}>
+            去记账
+          </button>
+        </div>
         <div className="card">
           <div className="card-title">待办</div>
           <div style={{ fontSize: 26, fontWeight: 700 }}>{openTodos.length} 项未完成</div>
