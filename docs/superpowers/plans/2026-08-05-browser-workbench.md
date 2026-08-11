@@ -3003,6 +3003,8 @@ export function budgetVsActual(
 }
 ```
 
+> **执行修正（2026-08-11）**：① 测试中 `summarizeMonth` 的期望支出改为 30（7 月 31 日的 20 不属于当月，原 50 为笔误）；② `budgetVsActual` 对"总预算"（categoryId 为 null）需统计当月全部支出合计，实际实现改为 `b.categoryId === null ? monthExpenseTotal : (actualMap.get(b.categoryId) ?? 0)`，并相应累加 `monthExpenseTotal`。
+
 - [ ] **Step 4: 运行测试确认通过**
 
 Run: `npm run test:run -- tests/stats.test.ts`
