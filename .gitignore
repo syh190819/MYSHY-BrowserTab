@@ -3,3 +3,4 @@ dist/
 *.local
 .DS_Store
 dev-server.log
+dev-server.err.log
