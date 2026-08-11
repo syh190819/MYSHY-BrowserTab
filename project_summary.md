@@ -22,7 +22,7 @@
 
 ## 三、仓库与远程
 
-- 当前机器克隆路径：`D:\HuaweiMoveData\Users\11473\Documents\Repository\99_工作日志\vibe-coding\浏览器工作台`（**其他机器以实际克隆位置为准**）
+- 当前机器克隆路径：`D:\Repository\LULU\MYSHY`（2026-08-11 环境初始化；其他机器以实际克隆位置为准）
 - GitHub：https://github.com/syh190819/MYSHY-BrowserTab （**公开**，默认分支 `main`）
 - 推送：走 HTTPS（Git Credential Manager）；SSH 密钥未绑定 GitHub。
 - git 用户：syh190819 / syh190819@gmail.com
@@ -75,6 +75,7 @@
 ## 六、当前进度与状态
 
 - 已完成：设计文档、实现计划、Phase 0（骨架）、Phase 1（数据层与基础工具）
+- 环境（2026-08-11）：依赖已安装（199 包）；测试 18/18 通过；构建通过（dist/ JS 144KB / gzip 46KB）
 - 测试：**18/18 通过**（vitest run；含新增 csv 3 个）
 - 构建：**通过**（dist/ 已生成；JS 144KB / gzip 46KB）
 - 依赖：已安装（195+ 包）；另补 `@types/chrome`；tsconfig `types` 含 `chrome`
@@ -91,6 +92,12 @@
 - Node v22.21.0、npm 10.9.4（无需再搭环境）
 - **C 盘空间紧张**：node_modules 在项目内（本项目位于 D 盘）；npm 缓存指向 `D:\HuaweiMoveData\Users\11473\Documents\Repository\99_工作日志\vibe-coding\.npm-cache`；在本机执行安装命令时必须带 `--cache` 指向该目录
 - 开发服务器日志：dev-server.log（已 gitignore）
+
+### 本机 2026-08-11（D:\Repository\LULU\MYSHY）
+
+- Node v24.18.1、npm 11.16.0
+- 克隆位置：`D:\Repository\LULU\MYSHY`；node_modules 在项目内
+- 已验证：`npm install`、`npm run test:run`（18/18）、`npm run build` 均通过
 
 ### 通用注意事项（所有机器）
 
