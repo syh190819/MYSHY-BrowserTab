@@ -4,6 +4,7 @@ import { formatMoney } from '../../utils/helpers';
 import Modal from '../Modal';
 
 interface Props {
+  open: boolean;
   budgets: Budget[];
   categories: ExpenseCategory[];
   month: string;
@@ -12,7 +13,7 @@ interface Props {
   onClose: () => void;
 }
 
-export default function BudgetManager({ budgets, categories, month, onSave, onDelete, onClose }: Props) {
+export default function BudgetManager({ open, budgets, categories, month, onSave, onDelete, onClose }: Props) {
   const [categoryId, setCategoryId] = useState<number | ''>('');
   const [amount, setAmount] = useState('');
 
@@ -27,7 +28,7 @@ export default function BudgetManager({ budgets, categories, month, onSave, onDe
   const list = budgets.filter((b) => b.month === month);
 
   return (
-    <Modal open title={`${month} 预算`} onClose={onClose}>
+    <Modal open={open} title={`${month} 预算`} onClose={onClose}>
       <div className="field">
         <label>分类（留空为总预算）</label>
         <select

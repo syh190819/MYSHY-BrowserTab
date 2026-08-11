@@ -3688,6 +3688,7 @@ export default function AccountingPage() {
       <StatsSection expenses={monthExpenses} categories={categories} budgets={budgets} month={month} />
 
       <CategoryManager
+        open={showCategories}
         categories={categories}
         onAdd={addCategory}
         onRename={renameCategory}
@@ -3695,6 +3696,7 @@ export default function AccountingPage() {
         onClose={() => setShowCategories(false)}
       />
       <BudgetManager
+        open={showBudgets}
         budgets={budgets}
         categories={categories}
         month={month}
@@ -3706,6 +3708,8 @@ export default function AccountingPage() {
   );
 }
 ```
+
+> **执行修正（2026-08-11）**：`CategoryManager` / `BudgetManager` 增加 `open` prop 并由记账页传入（原计划代码硬编码 `open` 导致弹窗常显且触发 noUnusedLocals 报错）。
 
 - [ ] **Step 2: 构建验证**
 

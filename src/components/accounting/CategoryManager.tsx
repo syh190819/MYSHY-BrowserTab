@@ -3,6 +3,7 @@ import type { ExpenseCategory } from '../../types';
 import Modal from '../Modal';
 
 interface Props {
+  open: boolean;
   categories: ExpenseCategory[];
   onAdd: (name: string, type: 'income' | 'expense') => Promise<void>;
   onRename: (c: ExpenseCategory, name: string) => Promise<void>;
@@ -10,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-export default function CategoryManager({ categories, onAdd, onRename, onDelete, onClose }: Props) {
+export default function CategoryManager({ open, categories, onAdd, onRename, onDelete, onClose }: Props) {
   const [name, setName] = useState('');
   const [type, setType] = useState<'income' | 'expense'>('expense');
   const [editing, setEditing] = useState<ExpenseCategory | null>(null);
@@ -60,7 +61,7 @@ export default function CategoryManager({ categories, onAdd, onRename, onDelete,
   );
 
   return (
-    <Modal open title="分类管理" onClose={onClose}>
+    <Modal open={open} title="分类管理" onClose={onClose}>
       <div className="field">
         <label>新分类名称</label>
         <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
