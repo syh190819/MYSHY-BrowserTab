@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import type {
   Expense,
+  Ingredient,
   Note,
   PageId,
   PainEntry,
+  ShoppingItem,
   Todo,
   WeightRecord,
   WorkbenchSettings,
@@ -28,6 +30,8 @@ export default function HomePage({ onNavigate }: Props) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [weights, setWeights] = useState<WeightRecord[]>([]);
   const [painEntries, setPainEntries] = useState<PainEntry[]>([]);
+  const [ingredients, setIngredients] = useState<Ingredient[]>([]);
+  const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>([]);
 
   useEffect(() => {
     void loadSettings().then(setSettings);
@@ -36,6 +40,8 @@ export default function HomePage({ onNavigate }: Props) {
     void getAll<Expense>('expenses').then(setExpenses);
     void getAll<WeightRecord>('weight_records').then(setWeights);
     void getAll<PainEntry>('pain_entries').then(setPainEntries);
+    void getAll<Ingredient>('ingredients').then(setIngredients);
+    void getAll<ShoppingItem>('shopping_items').then(setShoppingItems);
   }, []);
 
   if (!settings) return null;
@@ -49,6 +55,9 @@ export default function HomePage({ onNavigate }: Props) {
     : null;
   const todayWeightRecorded = weights.some((r) => r.date === todayStr());
   const recentPain = [...painEntries].sort((a, b) => (a.time < b.time ? 1 : -1)).slice(0, 3);
+  const expiredCount = ingredients.filter((i) => i.expiryDate && i.expiryDate <= todayStr() && i.quantity > 0).length;
+  const lowStockCount = ingredients.filter((i) => i.quantity === 0).length;
+  const pendingShopping = shoppingItems.filter((i) => !i.done);
 
   return (
     <div>
@@ -141,6 +150,28 @@ export default function HomePage({ onNavigate }: Props) {
           )}
           <button className="btn small secondary" onClick={() => onNavigate('pain')}>
             去记录
+          </button>
+        </div>
+        <div className="card">
+          <div className="card-title">食材提醒</div>
+          <div className="row">
+            <span className={expiredCount > 0 ? 'badge danger' : 'badge'}>过期 {expiredCount}</span>
+            <span className={lowStockCount > 0 ? 'badge danger' : 'badge'}>缺货 {lowStockCount}</span>
+          </div>
+          <button className="btn small secondary" onClick={() => onNavigate('ingredients')}>
+            去查看
+          </button>
+        </div>
+        <div className="card">
+          <div className="card-title">采购清单</div>
+          <div style={{ fontSize: 20, fontWeight: 700 }}>{pendingShopping.length} 项待购买</div>
+          {pendingShopping.slice(0, 3).map((s) => (
+            <div key={s.id} className="list-item">
+              {s.name}
+            </div>
+          ))}
+          <button className="btn small secondary" onClick={() => onNavigate('shopping')}>
+            去采购
           </button>
         </div>
       </div>
