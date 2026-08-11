@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { openDB, getAll, putRecord, resetDBForTests } from '../src/db/db';
+import { getAll, putRecord, resetDBForTests } from '../src/db/db';
 import {
   computeDeficits,
   markMealCooked,
