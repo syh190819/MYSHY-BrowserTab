@@ -24,7 +24,7 @@
 
 - 当前机器克隆路径：`D:\Repository\LULU\MYSHY`（2026-08-11 环境初始化；其他机器以实际克隆位置为准）
 - GitHub：https://github.com/syh190819/MYSHY-BrowserTab （**公开**，默认分支 `main`）
-- 推送：走 HTTPS（Git Credential Manager）；SSH 密钥未绑定 GitHub。
+- 推送：走 HTTPS（Git Credential Manager）；SSH 密钥未绑定 GitHub。2026-11-28 已推送 `main`（视觉优化三次提交 + favicon 修复）
 - git 用户：syh190819 / syh190819@gmail.com
 
 ## 四、目录结构（截至 Phase 1）
@@ -109,9 +109,9 @@
 - 提示：新增 `Toast.tsx` + `ToastProvider` + `useToast`，设置项保存/校验失败/恢复备份改为吐司提示，不再整屏 loading
 - 规范统一：9 个内容页统一 `page-head + page-title + page-actions`（标题在卡片外、字号 18px/600、`margin-bottom:14px`）；便签/待办/记账三页也改为同一结构（便签卡片不再嵌套在大卡里）
 - 实机走查（Vite dev + Playwright，1440×900）：9 个页面 × 浅/深两套主题无横向溢出；浮窗滚动、保存二次确认 + 吐司、重置/返回均已验证
-- 未解决：dev 模式下控制台有 `favicon.ico 404`（未放图标，无功能影响）；Google favicon 服务国内可能不稳（已有首字母回退）
+- 未解决：Google favicon 服务国内可能不稳（已有首字母回退 + 内置图标库）；页面已补 `<link rel="icon" href="/icons/icon48.png">`，控制台无 404
 - 同类项目调研：已完成（详见设计文档第十二节），调整已落实到设置引擎、CSV 导出与计划新增任务
-- 下一步：**浏览器手工验收（Task 8.3 清单，可选）**；如需发布可推送 GitHub / 上架商店
+- 下一步：已推送 GitHub（2026-11-28，main `479b81d`）；如需上架商店再做发布流程
 
 ## 七、环境与注意事项
 
@@ -167,9 +167,9 @@
 
 ## 十一、换设备继续时，从这里开始
 
-当前状态：Phase 0-7 全部功能 + Phase 8 构建打包 + 自动化验收 + 2026-11-28 液态玻璃视觉优化已完成并提交（本机未推送）。
+当前状态：Phase 0-7 全部功能 + Phase 8 构建打包 + 自动化验收 + 2026-11-28 液态玻璃视觉优化已完成，并已推送到 GitHub `main`（`479b81d`）。
 
-**下一件待办**：按 Task 8.3 清单在 Chrome / Edge 中手工验收扩展（可选）；确认后推送 GitHub。
+**下一件待办**：无强制项；可选按 Task 8.3 在 Chrome / Edge 装载 `dist` 做扩展形态验收（新标签页接管、重启后数据持久化）。
 
 **继续方式**：
 1. 先读本文件（第七节环境注意事项以实际克隆位置为准，不照搬本机路径）。
