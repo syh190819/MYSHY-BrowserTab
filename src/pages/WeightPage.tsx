@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import {
   LineChart,
   Line,
@@ -14,8 +14,11 @@ import { getAll, putRecord, deleteRecord } from '../db/db';
 import { loadSettings, saveSettings } from '../db/settings';
 import { todayStr, bmi } from '../utils/helpers';
 import EmptyState from '../components/EmptyState';
+import { chartColors, useResolvedTheme } from '../hooks/useResolvedTheme';
 
 export default function WeightPage() {
+  const theme = useResolvedTheme();
+  const c = chartColors(theme);
   const [records, setRecords] = useState<WeightRecord[]>([]);
   const [settings, setSettings] = useState<WorkbenchSettings | null>(null);
   const [date, setDate] = useState(todayStr());
@@ -81,7 +84,9 @@ export default function WeightPage() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 18, margin: '0 0 12px' }}>体重管理</h2>
+      <div className="page-head">
+        <h2 className="page-title">体重管理</h2>
+      </div>
 
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr 2fr' }}>
         <div className="card">
@@ -149,14 +154,14 @@ export default function WeightPage() {
           ) : (
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke={c.grid} />
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                 <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11 }} width={50} />
                 <Tooltip />
                 {goalKg > 0 && (
-                  <ReferenceLine y={goalKg} stroke="#c0392b" strokeDasharray="4 4" label="目标" />
+                  <ReferenceLine y={goalKg} stroke={c.lineAlt} strokeDasharray="4 4" label="目标" />
                 )}
-                <Line type="monotone" dataKey="kg" stroke="#1a1a2e" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="kg" stroke={c.line} strokeWidth={2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           )}

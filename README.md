@@ -7,7 +7,9 @@
 ## 当前状态
 
 - 设计文档：[docs/superpowers/specs/2026-08-05-browser-workbench-design.md](docs/superpowers/specs/2026-08-05-browser-workbench-design.md)
-- 全部功能已开发完成（Phase 0-7），构建与打包已完成（2026-08-11）；待浏览器手工验收
+- 全部功能已开发完成（Phase 0-7），构建与打包已完成（2026-08-11）
+- 视觉升级完成（2026-11-28）：Apple Liquid Glass 毛玻璃风格，浅色默认 + 深色/跟随系统，顶栏 MYSHY + 滑动 tab、齿轮设置浮窗、吐司提示
+- 待浏览器手工验收（可选）
 
 ## 技术栈
 
@@ -23,6 +25,7 @@ Vite + React + TypeScript，Manifest V3 浏览器扩展（Chrome / Edge）。
 - [x] Phase 5 体重与疼痛 + Phase 6 食材/采购/菜谱联动 + Phase 7 设置与主题背景——2026-08-11
 - [x] 安装依赖并运行测试（npm install、npm run test:run、npm run build）——2026-08-11 已在本机完成
 - [x] Phase 8 构建与打包（34/34 测试通过、构建通过、已生成分享压缩包）——2026-08-11
+- [x] 液态玻璃视觉改造（黑白灰配色、浅色默认 + 深色/跟随系统、滑动 tab、齿轮设置浮窗、吐司提示、各页规范统一）——2026-11-28
 - [ ] 浏览器手工验收（Task 8.3）
 
 ## 安装方法

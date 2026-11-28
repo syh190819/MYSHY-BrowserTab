@@ -16,8 +16,7 @@ import {
 import type { Budget, Expense, ExpenseCategory } from '../../types';
 import { budgetVsActual, categoryTotals, monthlyTotals } from '../../utils/stats';
 import { formatMoney } from '../../utils/helpers';
-
-const COLORS = ['#1a1a2e', '#27ae60', '#c0392b', '#3498db', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22'];
+import { chartColors, useResolvedTheme } from '../../hooks/useResolvedTheme';
 
 interface Props {
   expenses: Expense[];
@@ -27,6 +26,8 @@ interface Props {
 }
 
 export default function StatsSection({ expenses, categories, budgets, month }: Props) {
+  const theme = useResolvedTheme();
+  const c = chartColors(theme);
   const year = Number(month.slice(0, 4));
   const trend = monthlyTotals(expenses, year);
   const pie = categoryTotals(expenses, categories);
@@ -42,7 +43,7 @@ export default function StatsSection({ expenses, categories, budgets, month }: P
             <XAxis dataKey="month" tickFormatter={(v: string) => v.slice(5)} tick={{ fontSize: 12 }} />
             <YAxis tickFormatter={(v: number) => `¥${v}`} tick={{ fontSize: 12 }} width={70} />
             <Tooltip formatter={(value: number | string) => [formatMoney(Number(value)), '支出']} />
-            <Line type="monotone" dataKey="total" stroke="#3498db" strokeWidth={2} dot={{ r: 3 }} />
+            <Line type="monotone" dataKey="total" stroke={c.line} strokeWidth={2} dot={{ r: 3 }} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -64,7 +65,7 @@ export default function StatsSection({ expenses, categories, budgets, month }: P
                 label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
               >
                 {pie.map((_, i) => (
-                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                  <Cell key={i} fill={c.pie[i % c.pie.length]} />
                 ))}
               </Pie>
               <Tooltip formatter={(value: number | string) => [formatMoney(Number(value)), '支出']} />
@@ -80,7 +81,7 @@ export default function StatsSection({ expenses, categories, budgets, month }: P
         ) : (
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={bar}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke={c.grid} />
               <XAxis dataKey="category" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} width={70} />
               <Tooltip
@@ -90,8 +91,8 @@ export default function StatsSection({ expenses, categories, budgets, month }: P
                 ]}
               />
               <Legend formatter={(v: string) => (v === 'budget' ? '预算' : '实际')} />
-              <Bar dataKey="budget" fill="#3498db" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="actual" fill="#e74c3c" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="budget" fill={c.barAlt} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="actual" fill={c.bar} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}

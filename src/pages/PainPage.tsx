@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import {
   LineChart,
   Line,
@@ -12,10 +12,13 @@ import type { PainEntry } from '../types';
 import { getAll, putRecord, deleteRecord } from '../db/db';
 import { clampLevel } from '../utils/helpers';
 import EmptyState from '../components/EmptyState';
+import { chartColors, useResolvedTheme } from '../hooks/useResolvedTheme';
 
 const PARTS = ['头部', '颈部', '肩部', '背部', '腰部', '手臂', '腿部', '膝盖', '腹部', '其他'];
 
 export default function PainPage() {
+  const theme = useResolvedTheme();
+  const c = chartColors(theme);
   const [entries, setEntries] = useState<PainEntry[]>([]);
   const [time, setTime] = useState(() => new Date().toISOString().slice(0, 16));
   const [part, setPart] = useState(PARTS[0]);
@@ -62,7 +65,9 @@ export default function PainPage() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 18, margin: '0 0 12px' }}>疼痛日记</h2>
+      <div className="page-head">
+        <h2 className="page-title">疼痛日记</h2>
+      </div>
 
       <div className="grid" style={{ gridTemplateColumns: '1fr 2fr' }}>
         <div className="card">
@@ -117,11 +122,11 @@ export default function PainPage() {
           ) : (
             <ResponsiveContainer width="100%" height={240}>
               <LineChart data={trend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke={c.grid} />
                 <XAxis dataKey="time" tick={{ fontSize: 11 }} />
                 <YAxis domain={[1, 10]} tick={{ fontSize: 11 }} width={40} />
                 <Tooltip />
-                <Line type="monotone" dataKey="level" stroke="#c0392b" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="level" stroke={c.line} strokeWidth={2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           )}

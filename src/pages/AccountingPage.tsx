@@ -88,9 +88,9 @@ export default function AccountingPage() {
 
   return (
     <div>
-      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
-        <h2 style={{ margin: 0, fontSize: 18 }}>记账</h2>
-        <div className="row">
+      <div className="page-head">
+        <h2 className="page-title">记账</h2>
+        <div className="page-actions">
           <input
             type="month"
             value={month}

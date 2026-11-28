@@ -8,8 +8,10 @@ import { todayStr } from '../utils/helpers';
 import { STORES } from '../db/stores';
 import { applyTheme } from '../theme';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { useToast } from '../components/Toast';
 
 export default function SettingsPage() {
+  const toast = useToast();
   const [settings, setSettings] = useState<WorkbenchSettings | null>(null);
   const [engineName, setEngineName] = useState('');
   const [engineUrl, setEngineUrl] = useState('');
@@ -41,7 +43,7 @@ export default function SettingsPage() {
       goalWeightKg: goal ? Number(goal) : 0,
       weightRemindEnabled: remind,
     });
-    window.alert('已保存');
+    toast.show('已保存', 'success');
   };
 
   const changeAppearance = async (next: WorkbenchSettings) => {
@@ -51,7 +53,7 @@ export default function SettingsPage() {
 
   const addCustomEngine = async () => {
     if (!engineName.trim() || !engineUrl.includes('{q}')) {
-      window.alert('请填写名称，且网址需包含 {q} 占位符');
+      toast.show('请填写名称，且网址需包含 {q} 占位符', 'error');
       return;
     }
     await persist({
@@ -68,7 +70,7 @@ export default function SettingsPage() {
 
   const deleteEngine = async (engine: SearchEngine) => {
     if (settings.engines.length <= 1) {
-      window.alert('至少保留一个搜索引擎');
+      toast.show('至少保留一个搜索引擎', 'error');
       return;
     }
     const next = removeEngine(settings.engines, engine.id);
@@ -84,10 +86,10 @@ export default function SettingsPage() {
     try {
       const data = await readBackupFile(file);
       await restoreBackup(data);
-      window.alert('恢复成功，页面即将刷新');
+      toast.show('恢复成功，页面即将刷新', 'success');
       location.reload();
     } catch (err) {
-      window.alert(`恢复失败：${err instanceof Error ? err.message : '文件格式不正确'}`);
+      toast.show(`恢复失败：${err instanceof Error ? err.message : '文件格式不正确'}`, 'error');
     }
   };
 
@@ -118,7 +120,9 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 18, margin: '0 0 12px' }}>设置</h2>
+      <div className="page-head">
+        <h2 className="page-title">设置</h2>
+      </div>
 
       <div className="card">
         <div className="card-title">搜索</div>
@@ -182,8 +186,9 @@ export default function SettingsPage() {
             value={settings.theme}
             onChange={(e) => void changeAppearance({ ...settings, theme: e.target.value as ThemeMode })}
           >
-            <option value="dark">深色（默认）</option>
-            <option value="light">浅色</option>
+            <option value="light">浅色（默认）</option>
+            <option value="dark">深色</option>
+            <option value="system">跟随系统</option>
           </select>
         </div>
         <div className="field">
@@ -213,8 +218,8 @@ export default function SettingsPage() {
               settings.bgType === 'image'
                 ? '图片 URL，例如 https://example.com/bg.jpg'
                 : settings.bgType === 'gradient'
-                  ? '渐变色，例如 linear-gradient(135deg, #1a1a2e, #16213e)'
-                  : '颜色值，例如 #1a1a2e'
+                  ? '渐变色，例如 linear-gradient(135deg, #f5f5f7, #e8e8ed)'
+                  : '颜色值，例如 #f5f5f7（留空则跟随主题）'
             }
           />
         </div>

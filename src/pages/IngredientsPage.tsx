@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import type { Ingredient } from '../types';
 import { getAll, putRecord, deleteRecord } from '../db/db';
 import { todayStr } from '../utils/helpers';
@@ -79,7 +79,9 @@ export default function IngredientsPage() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 18, margin: '0 0 12px' }}>食材统计</h2>
+      <div className="page-head">
+        <h2 className="page-title">食材统计</h2>
+      </div>
 
       <div className="grid" style={{ gridTemplateColumns: '1fr 2fr' }}>
         <div className="card">

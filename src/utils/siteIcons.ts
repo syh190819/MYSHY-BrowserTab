@@ -6,15 +6,17 @@ export interface SiteIconInfo {
   color: string;
 }
 
+const GRAY_ICON: Omit<SiteIconInfo, 'emoji'> = { bg: 'var(--fill)', color: 'var(--text)' };
+
 const SITE_ICONS: Array<{ hosts: string[]; icon: SiteIconInfo }> = [
-  { hosts: ['douyin.com'], icon: { emoji: '🎵', bg: '#161823', color: '#ffffff' } },
-  { hosts: ['bilibili.com', 'b23.tv'], icon: { emoji: '📺', bg: '#fb7299', color: '#ffffff' } },
-  { hosts: ['weibo.com'], icon: { emoji: '📢', bg: '#e6162d', color: '#ffffff' } },
-  { hosts: ['zhihu.com'], icon: { emoji: '❓', bg: '#0066ff', color: '#ffffff' } },
-  { hosts: ['taobao.com', 'tmall.com'], icon: { emoji: '🛒', bg: '#ff5000', color: '#ffffff' } },
-  { hosts: ['jd.com'], icon: { emoji: '🐶', bg: '#e1251b', color: '#ffffff' } },
-  { hosts: ['baidu.com'], icon: { emoji: '🔍', bg: '#2932e1', color: '#ffffff' } },
-  { hosts: ['weread.qq.com'], icon: { emoji: '📖', bg: '#07c160', color: '#ffffff' } },
+  { hosts: ['douyin.com'], icon: { emoji: '🎵', ...GRAY_ICON } },
+  { hosts: ['bilibili.com', 'b23.tv'], icon: { emoji: '📺', ...GRAY_ICON } },
+  { hosts: ['weibo.com'], icon: { emoji: '📢', ...GRAY_ICON } },
+  { hosts: ['zhihu.com'], icon: { emoji: '❓', ...GRAY_ICON } },
+  { hosts: ['taobao.com', 'tmall.com'], icon: { emoji: '🛒', ...GRAY_ICON } },
+  { hosts: ['jd.com'], icon: { emoji: '🐶', ...GRAY_ICON } },
+  { hosts: ['baidu.com'], icon: { emoji: '🔍', ...GRAY_ICON } },
+  { hosts: ['weread.qq.com'], icon: { emoji: '📖', ...GRAY_ICON } },
 ];
 
 export function siteIconFor(url: string): SiteIconInfo | null {

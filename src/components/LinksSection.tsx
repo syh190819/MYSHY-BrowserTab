@@ -151,8 +151,9 @@ export default function LinksSection() {
               key={g.id}
               className="nav-btn"
               style={{
-                background: activeGroupId === g.id ? '#eef0f6' : 'transparent',
-                color: activeGroupId === g.id ? '#1a1a2e' : '#666666',
+                background: activeGroupId === g.id ? 'var(--fill)' : 'transparent',
+                color: activeGroupId === g.id ? 'var(--text)' : 'var(--muted)',
+                fontWeight: activeGroupId === g.id ? 600 : 500,
               }}
               onClick={() => setActiveGroupId(g.id!)}
             >

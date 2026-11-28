@@ -13,7 +13,7 @@
 1. **本地优先**：全部数据存 IndexedDB（业务数据）+ chrome.storage.local（轻量设置），无后端、无账号、无云同步。
 2. **记账对齐 FinTracker**：参考 `github.com/syh190819/FinTracker`（dev 分支）的收支/分类/预算/统计逻辑，但数据层改为本地。
 3. **技术栈**：Vite 5 + React 18 + TypeScript 5（strict）；图表 recharts；Manifest V3；无远程代码、无 CDN 依赖。
-4. **视觉**：深海军蓝 `#1a1a2e` + 灰白极简卡片风（与 FinTracker 一致）；桌面优先，兼顾窄屏。
+4. **视觉**：Apple Liquid Glass 风格（毛玻璃 + 细描边 + 柔和阴影），配色只用黑白灰；浅色为默认、支持深色与跟随系统三态（`theme`）；顶栏大标题 `MYSHY`，tab 栏为浮动玻璃胶囊 + 滑动选中指示器；设置不再占一个 tab，改为 tab 栏右侧齿轮按钮 + 液态玻璃浮窗（浮窗外下方为重置/返回/保存）。
 5. **金额**：以"元"的 number 存储，展示用 `formatMoney`（两位小数）；账目删除用软删除（`deletedAt`）。
 6. **食材联动**：做菜（标记已做）→ 按菜谱扣库存 → 缺口一键加入采购清单；采购勾选已买 → 确认后补回库存。
 7. **种子数据**：预置记账分类与常用网站（抖音/B站/微博/知乎/淘宝/京东/百度/微信读书），只在首次运行时写入（`settings.seeded`）。
@@ -56,9 +56,12 @@
 │  │  ├─ LinksSection.tsx       # 快捷跳转（分组/链接/拖拽/图标/过滤）
 │  │  ├─ Modal.tsx              # 通用弹窗
 │  │  ├─ ConfirmDialog.tsx      # 确认对话框
-│  │  └─ EmptyState.tsx         # 空状态占位
+│  │  ├─ EmptyState.tsx         # 空状态占位
+│  │  ├─ Toast.tsx              # 轻量吐司提示（ToastProvider + useToast）
 │  │  ├─ FAB.tsx                # 悬浮快捷操作按钮
 │  │  └─ accounting/            # 记账子组件（表单/明细/分类/预算/图表）
+│  ├─ hooks/
+│  │  └─ useResolvedTheme.ts    # 解析 light/dark/system 供图表配色
 │  ├─ utils/
 │  │  ├─ helpers.ts             # 金额/日期/搜索 URL/BMI/图标等
 │  │  ├─ array.ts               # moveItem 拖拽排序
@@ -91,11 +94,21 @@
 - 已完成：设计文档、实现计划、Phase 0-7 全部功能（骨架、数据层、搜索与快捷跳转、便签与待办、记账、体重与疼痛、食材采购菜谱联动、设置与主题背景）
 - 环境（2026-08-11）：依赖已安装（199 包）；测试 18/18 通过；构建通过（dist/ JS 144KB / gzip 46KB）
 - 测试：**34/34 通过**（vitest run：db 4、seed 1、helpers 6、array 3、siteIcons 3、sorters 2、stats 4、foodLinkage 4、backup 4、csv 3）
-- 构建：**通过**（vite 已按 react/react-dom、recharts 分包；index 62KB / charts 553KB / gzip 合计约 174KB；`chunkSizeWarningLimit` 600）
+- 构建：**通过**（vite 按 react/react-dom、recharts 分包；2026-11-28 实测 index 66.6KB / charts 552.7KB / CSS 10.9KB，gzip 合计约 178KB；`chunkSizeWarningLimit` 600）
 - 打包：`dist/browser-workbench.zip` 已生成（约 176KB，dist 不入库）
 - 验收：**自动化验收 20/20 通过**（Edge 真实浏览器引擎对 dist 走查：首页/记账/体重/疼痛/食材/菜谱/采购/便签/待办/设置主题）；手工验收清单见 Task 8.3
 - 依赖：已安装（195+ 包）；另补 `@types/chrome`；tsconfig `types` 含 `chrome`
 - 开发服务器：`http://127.0.0.1:5173` 运行中（日志 dev-server.log）
+
+### 2026-11-28 视觉优化（液态玻璃改造，已完成）
+
+- 顶栏：`MYSHY` 大标题（22px/700/letter-spacing .12em）+ 第一行浮动玻璃胶囊 tab 栏 + 选中块用 `--ind-left/--ind-width` 左右滑动（0.28s cubic-bezier(.32,.72,0,1)）
+- 设置：从 tab 栏独立为右侧 40px 圆形齿轮按钮，点击弹出 360×460 液态玻璃浮窗（`settings-panel`），浮窗内内容区独立滚动（`flex:1; min-height:0; overflow-y:auto`），浮窗外下方为「重置 / 返回 / 保存」+ 二次确认；outside-mousedown 判断已排除 `.settings-actions`，按钮点击正常
+- 主题：light（默认）/ dark / system 三态，`--card-line` 单层描边消除「多层边框」（原先 border + inset `--glass-rim` 双层）
+- 提示：新增 `Toast.tsx` + `ToastProvider` + `useToast`，设置项保存/校验失败/恢复备份改为吐司提示，不再整屏 loading
+- 规范统一：9 个内容页统一 `page-head + page-title + page-actions`（标题在卡片外、字号 18px/600、`margin-bottom:14px`）；便签/待办/记账三页也改为同一结构（便签卡片不再嵌套在大卡里）
+- 实机走查（Vite dev + Playwright，1440×900）：9 个页面 × 浅/深两套主题无横向溢出；浮窗滚动、保存二次确认 + 吐司、重置/返回均已验证
+- 未解决：dev 模式下控制台有 `favicon.ico 404`（未放图标，无功能影响）；Google favicon 服务国内可能不稳（已有首字母回退）
 - 同类项目调研：已完成（详见设计文档第十二节），调整已落实到设置引擎、CSV 导出与计划新增任务
 - 下一步：**浏览器手工验收（Task 8.3 清单，可选）**；如需发布可推送 GitHub / 上架商店
 
@@ -109,11 +122,11 @@
 - **C 盘空间紧张**：node_modules 在项目内（本项目位于 D 盘）；npm 缓存指向 `D:\HuaweiMoveData\Users\11473\Documents\Repository\99_工作日志\vibe-coding\.npm-cache`；在本机执行安装命令时必须带 `--cache` 指向该目录
 - 开发服务器日志：dev-server.log（已 gitignore）
 
-### 本机 2026-08-11（D:\Repository\LULU\MYSHY）
+### 本机 2026-11-28（D:\Repository\LULU\MYSHY）
 
 - Node v24.18.1、npm 11.16.0
-- 克隆位置：`D:\Repository\LULU\MYSHY`；node_modules 在项目内
-- 已验证：`npm install`、`npm run test:run`（18/18）、`npm run build` 均通过
+- **git 不在 PATH**：可用便携版 `C:\Users\Administrator\.workbuddy\vendor\PortableGit\bin\git.exe`（git 2.54.0.windows.1）
+- 视觉优化实机验证：`npx vite --host 127.0.0.1 --port 5173 --strictPort` + Playwright（1440×900）；vite 曾因临时目录触发 EBUSY watch 崩溃，已在 `vite.config.ts` 忽略 `**/.*.tmpdir/**`、`**/*.tmp`、`node_modules`、`dist`
 
 ### 通用注意事项（所有机器）
 
@@ -133,9 +146,9 @@
 
 ## 九、已知问题与风险
 
-- 网站图标走 Google favicon 服务，国内网络可能不稳定；计划中已有"失败回退首字母"兜底，后续可考虑内置常用站图标库
-- 首次打开页面时默认数据需在渲染前初始化（实现计划 Task 7.2，将修改 main.tsx）
-- 搜索引擎默认百度/必应/谷歌，自定义引擎支持 `{q}` 占位（Phase 7 设置页实现）
+- 网站图标走 Google favicon 服务，国内网络可能不稳定；已有"失败回退首字母 + 内置常用站图标库"兜底
+- `main.tsx` 在渲染前先 `seedIfNeeded()` 并提前应用主题（避免浅色/深色闪烁），首屏依赖种子完成
+- 搜索引擎默认百度/必应/谷歌，自定义引擎支持 `{q}` 占位
 
 ## 十、同类项目调研（2026-08-05 完成）
 
@@ -153,7 +166,7 @@
 
 ## 十一、换设备继续时，从这里开始
 
-当前状态：Phase 0-7 全部功能 + Phase 8 构建打包 + 自动化验收已完成并提交（2026-08-11，本机未推送），工作区干净。
+当前状态：Phase 0-7 全部功能 + Phase 8 构建打包 + 自动化验收 + 2026-11-28 液态玻璃视觉优化已完成并提交（本机未推送）。
 
 **下一件待办**：按 Task 8.3 清单在 Chrome / Edge 中手工验收扩展（可选）；确认后推送 GitHub。
 

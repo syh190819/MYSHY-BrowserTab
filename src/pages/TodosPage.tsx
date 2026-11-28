@@ -66,46 +66,50 @@ export default function TodosPage() {
   const isOverdue = (t: Todo) => t.dueDate !== null && !t.done && t.dueDate < todayStr();
 
   return (
-    <div className="card">
-      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-        <h2 style={{ margin: 0, fontSize: 18 }}>待办</h2>
-        <button className="btn" onClick={openNew}>
-          新建待办
-        </button>
+    <div>
+      <div className="page-head">
+        <h2 className="page-title">待办</h2>
+        <div className="page-actions">
+          <button className="btn" onClick={openNew}>
+            新建待办
+          </button>
+        </div>
       </div>
 
-      {todos.length === 0 ? (
-        <EmptyState text="还没有待办" />
-      ) : (
-        todos.map((t) => (
-          <div key={t.id} className="list-item">
-            <input
-              type="checkbox"
-              checked={t.done}
-              onChange={() => void toggleDone(t)}
-              style={{ width: 18, height: 18 }}
-            />
-            <span
-              style={{
-                flex: 1,
-                textDecoration: t.done ? 'line-through' : 'none',
-                color: t.done ? '#999999' : 'inherit',
-              }}
-            >
-              {t.title}
-            </span>
-            {t.dueDate && (
-              <span className={isOverdue(t) ? 'badge danger' : 'badge'}>{t.dueDate}</span>
-            )}
-            <button className="btn small secondary" onClick={() => openEdit(t)}>
-              编辑
-            </button>
-            <button className="btn small danger" onClick={() => void remove(t)}>
-              删除
-            </button>
-          </div>
-        ))
-      )}
+      <div className="card">
+        {todos.length === 0 ? (
+          <EmptyState text="还没有待办" />
+        ) : (
+          todos.map((t) => (
+            <div key={t.id} className="list-item">
+              <input
+                type="checkbox"
+                checked={t.done}
+                onChange={() => void toggleDone(t)}
+                style={{ width: 18, height: 18 }}
+              />
+              <span
+                style={{
+                  flex: 1,
+                  textDecoration: t.done ? 'line-through' : 'none',
+                  color: t.done ? 'var(--muted)' : 'inherit',
+                }}
+              >
+                {t.title}
+              </span>
+              {t.dueDate && (
+                <span className={isOverdue(t) ? 'badge danger' : 'badge'}>{t.dueDate}</span>
+              )}
+              <button className="btn small secondary" onClick={() => openEdit(t)}>
+                编辑
+              </button>
+              <button className="btn small danger" onClick={() => void remove(t)}>
+                删除
+              </button>
+            </div>
+          ))
+        )}
+      </div>
 
       <Modal open={showForm} title={editing ? '编辑待办' : '新建待办'} onClose={() => setShowForm(false)}>
         <div className="field">

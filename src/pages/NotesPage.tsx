@@ -5,7 +5,29 @@ import { sortNotes } from '../utils/sorters';
 import Modal from '../components/Modal';
 import EmptyState from '../components/EmptyState';
 
-const COLORS = ['#fff9c4', '#ffebee', '#e8f5e9', '#e3f2fd', '#f3e5f5', '#ffffff'];
+const COLORS = [
+  'var(--card)',
+  'var(--fill)',
+  'var(--fill-strong)',
+  'var(--card-hover)',
+  'var(--bg-elevated)',
+  'var(--bg)',
+];
+
+// 旧数据里存的是彩色 hex，统一映射到黑白灰令牌，避免深色主题下出现亮色块
+const LEGACY_COLORS: Record<string, string> = {
+  '#fff9c4': 'var(--card)',
+  '#ffebee': 'var(--fill)',
+  '#e8f5e9': 'var(--fill)',
+  '#e3f2fd': 'var(--fill-strong)',
+  '#f3e5f5': 'var(--fill-strong)',
+  '#ffffff': 'var(--card)',
+};
+
+function noteBackground(color: string): string {
+  if (COLORS.includes(color)) return color;
+  return LEGACY_COLORS[(color || '').toLowerCase()] ?? 'var(--card)';
+}
 
 export default function NotesPage() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -66,20 +88,24 @@ export default function NotesPage() {
   };
 
   return (
-    <div className="card">
-      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-        <h2 style={{ margin: 0, fontSize: 18 }}>便签</h2>
-        <button className="btn" onClick={openNew}>
-          新建便签
-        </button>
+    <div>
+      <div className="page-head">
+        <h2 className="page-title">便签</h2>
+        <div className="page-actions">
+          <button className="btn" onClick={openNew}>
+            新建便签
+          </button>
+        </div>
       </div>
 
       {notes.length === 0 ? (
-        <EmptyState text="还没有便签，点「新建便签」记一条" />
+        <div className="card">
+          <EmptyState text="还没有便签，点「新建便签」记一条" />
+        </div>
       ) : (
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
           {notes.map((n) => (
-            <div key={n.id} className="card" style={{ background: n.color, margin: 0 }}>
+            <div key={n.id} className="card" style={{ background: noteBackground(n.color), margin: 0 }}>
               <div style={{ minHeight: 80, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>{n.text}</div>
               <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
                 <button className="btn small secondary" onClick={() => void togglePin(n)}>
@@ -122,7 +148,7 @@ export default function NotesPage() {
                   height: 28,
                   borderRadius: 6,
                   background: c,
-                  border: color === c ? '2px solid #1a1a2e' : '1px solid #ddd',
+                  border: color === c ? '2px solid var(--text)' : '1px solid var(--border)',
                   cursor: 'pointer',
                 }}
               />

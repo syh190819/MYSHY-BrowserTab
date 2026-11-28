@@ -133,7 +133,7 @@ export interface SearchEngine {
   url: string; // 含 {q} 占位符
 }
 
-export type ThemeMode = 'dark' | 'light';
+export type ThemeMode = 'dark' | 'light' | 'system';
 
 export type BgType = 'solid' | 'gradient' | 'image';
 

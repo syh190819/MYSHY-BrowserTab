@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import type { MealPlan, Recipe, RecipeIngredient } from '../types';
 import { getAll, putRecord, deleteRecord } from '../db/db';
 import { markMealCooked, addToShoppingList } from '../utils/foodLinkage';
@@ -93,7 +93,9 @@ export default function RecipesPage() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 18, margin: '0 0 12px' }}>计划菜谱</h2>
+      <div className="page-head">
+        <h2 className="page-title">计划菜谱</h2>
+      </div>
 
       <div className="row" style={{ marginBottom: 12 }}>
         <button className={tab === 'recipes' ? 'btn small' : 'btn small secondary'} onClick={() => setTab('recipes')}>

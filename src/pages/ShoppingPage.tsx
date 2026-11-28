@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import type { ShoppingItem } from '../types';
 import { getAll, putRecord, deleteRecord } from '../db/db';
 import { restockFromShopping } from '../utils/foodLinkage';
@@ -63,7 +63,9 @@ export default function ShoppingPage() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 18, margin: '0 0 12px' }}>采购清单</h2>
+      <div className="page-head">
+        <h2 className="page-title">采购清单</h2>
+      </div>
 
       <div className="card">
         <div className="card-title">添加采购项</div>
@@ -137,7 +139,7 @@ export default function ShoppingPage() {
                 onChange={() => void check(item)}
                 style={{ width: 18, height: 18 }}
               />
-              <span style={{ flex: 1, textDecoration: 'line-through', color: '#999999' }}>
+              <span style={{ flex: 1, textDecoration: 'line-through', color: 'var(--muted)' }}>
                 {item.name}
               </span>
               <button className="btn small danger" onClick={() => void remove(item)}>
