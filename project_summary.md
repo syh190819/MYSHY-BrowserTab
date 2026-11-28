@@ -98,7 +98,8 @@
 - 打包：`dist/browser-workbench.zip` 已生成（约 176KB，dist 不入库）
 - 验收：**自动化验收 20/20 通过**（Edge 真实浏览器引擎对 dist 走查：首页/记账/体重/疼痛/食材/菜谱/采购/便签/待办/设置主题）；手工验收清单见 Task 8.3
 - 依赖：已安装（195+ 包）；另补 `@types/chrome`；tsconfig `types` 含 `chrome`
-- 开发服务器：`http://127.0.0.1:5173` 运行中（日志 dev-server.log）
+- 开发服务器：需要时再启动 `npx vite --host 127.0.0.1 --port 5173 --strictPort`（日志 dev-server.log；验证完已关闭）
+- 构建产物验证（2026-11-28）：`npx vite preview` 打开 `dist`，设置浮窗滚动、保存二次确认 + 吐司均正常
 
 ### 2026-11-28 视觉优化（液态玻璃改造，已完成）
 
